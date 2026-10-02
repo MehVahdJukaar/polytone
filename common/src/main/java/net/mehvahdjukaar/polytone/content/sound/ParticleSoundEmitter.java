@@ -1,7 +1,6 @@
 package net.mehvahdjukaar.polytone.content.sound;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.mehvahdjukaar.polytone.common.expressions.impl.IParticleExp;
 import net.mehvahdjukaar.polytone.content.particle.custom.CustomParticleInstance;
@@ -19,7 +18,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Locale;
 import java.util.Optional;
 
 public record ParticleSoundEmitter(
@@ -34,13 +32,9 @@ public record ParticleSoundEmitter(
         boolean distanceDelay,
         Optional<HolderSet<Biome>> biomes) implements IParticleTickable {
 
-  private static final Codec<SoundSource> SOUND_SOURCE_CODEC =
-          Codec.STRING.comapFlatMap(s -> DataResult.success(SoundSource.valueOf(s.toLowerCase(Locale.ROOT))),
-                  s -> s.getName().toLowerCase(Locale.ROOT));
-
     public static final Codec<ParticleSoundEmitter> CODEC = RecordCodecBuilder.create(i -> i.group(
             CodecUtils.forwardAwareSoundEvent().fieldOf("sound").forGetter(ParticleSoundEmitter::sound),
-            SOUND_SOURCE_CODEC.optionalFieldOf("source", SoundSource.BLOCKS).forGetter(ParticleSoundEmitter::category),
+            CodecUtils.SOUND_SOURCE.optionalFieldOf("source", SoundSource.BLOCKS).forGetter(ParticleSoundEmitter::category),
             IParticleExp.CODEC_LEGACY.optionalFieldOf("chance", IParticleExp.ONE).forGetter(ParticleSoundEmitter::chance),
             IParticleExp.CODEC_LEGACY.optionalFieldOf("x", IParticleExp.ZERO).forGetter(ParticleSoundEmitter::x),
             IParticleExp.CODEC_LEGACY.optionalFieldOf("y", IParticleExp.ZERO).forGetter(ParticleSoundEmitter::y),

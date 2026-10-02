@@ -1,7 +1,6 @@
 package net.mehvahdjukaar.polytone.content.sound;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.mehvahdjukaar.polytone.content.block.BlockClientTickable;
 import net.mehvahdjukaar.polytone.content.block.TickSource;
@@ -19,7 +18,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.AlwaysTrueTes
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Locale;
 import java.util.Optional;
 
 public record BlockSoundEmitter(
@@ -36,13 +34,9 @@ public record BlockSoundEmitter(
         TickSource spawnSource,
         Optional<HolderSet<Biome>> biomes) implements BlockClientTickable {
 
-    private static final Codec<SoundSource> SOUND_SOURCE_CODEC =
-            Codec.STRING.comapFlatMap(s -> DataResult.success(SoundSource.valueOf(s.toLowerCase(Locale.ROOT))),
-                    s -> s.getName().toLowerCase(Locale.ROOT));
-
     public static final Codec<BlockSoundEmitter> CODEC = RecordCodecBuilder.create(i -> i.group(
             CodecUtils.forwardAwareSoundEvent().fieldOf("sound").forGetter(BlockSoundEmitter::sound),
-            SOUND_SOURCE_CODEC.optionalFieldOf("source", SoundSource.BLOCKS).forGetter(BlockSoundEmitter::category),
+            CodecUtils.SOUND_SOURCE.optionalFieldOf("source", SoundSource.BLOCKS).forGetter(BlockSoundEmitter::category),
             IBlockExp.CODEC_LEGACY.optionalFieldOf("chance", IBlockExp.ONE).forGetter(BlockSoundEmitter::chance),
             IBlockExp.CODEC_LEGACY.optionalFieldOf("x", IBlockExp.ZERO).forGetter(BlockSoundEmitter::x),
             IBlockExp.CODEC_LEGACY.optionalFieldOf("y", IBlockExp.ZERO).forGetter(BlockSoundEmitter::y),
