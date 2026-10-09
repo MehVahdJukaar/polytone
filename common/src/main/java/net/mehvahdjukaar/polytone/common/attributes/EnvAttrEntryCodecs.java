@@ -95,7 +95,6 @@ class EnvAttrEntryCodecs {
         );
     }
 
-    // Allows a Colormap or an Expression to be used wherever a color or a float attribute value is expected
     private static <A, Value> Codec<Either<A, Supplier<A>>> valueOrDynamic(Codec<A> valueCodec, AttributeType<Value> type) {
         if (type == AttributeTypes.ARGB_COLOR || type == AttributeTypes.RGB_COLOR) {
             Codec<Supplier<Integer>> colormapCodec = COLORMAP_OR_EXPRESSION.xmap(
