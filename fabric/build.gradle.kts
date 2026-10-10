@@ -39,6 +39,7 @@ dependencies {
      //modImplementation ("curse.maven:distant-horizons-508933:6387715")
     modCompileOnly("maven.modrinth:iris:1.11.2+26.1-fabric")
     modImplementation("maven.modrinth:flashback:0.43.3")
+    modCompileOnly("maven.modrinth:distanthorizons:3.3.3-26.1.2")
     modImplementation("maven.modrinth:packed-packs:${packed_packs_fabric_version}")
     compileOnly("io.github.fishstiz.packed_packs.api:packed_packs_api-fabric:${packed_packs_api_version}")
     // modCompileOnly("curse.maven:serene-seasons-291874:6182595")

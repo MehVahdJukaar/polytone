@@ -11,6 +11,7 @@ import net.mehvahdjukaar.codecui.SchemaRecord;
 import net.mehvahdjukaar.polytone.common.expressions.impl.IColormapExp;
 import net.mehvahdjukaar.polytone.common.struc.ArrayImage;
 import net.mehvahdjukaar.polytone.content.biome.BiomeIdMapper;
+import net.mehvahdjukaar.polytone.content.biome.BiomeKeysCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -185,6 +186,8 @@ public final class Colormap implements IColorGetter, ColorResolver {
             // this will intern call getColor(biome, x, z) for each sample
             try {
                 return level.getBlockTint(pos, this);
+            } catch (BiomeKeysCache.ModThrewInServerSideBiomeException e) {
+                throw e;
             } catch (Exception e) {
                 Polytone.LOGGER.error("Error getting block tint at {} with colormap {}. Was it during a reload?", pos, this, e);
                 return 0;
