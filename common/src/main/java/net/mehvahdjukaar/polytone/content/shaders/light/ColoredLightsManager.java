@@ -333,7 +333,10 @@ public class ColoredLightsManager extends ContentManager<ColoredLightEntry> impl
     public String patchShaderSource(Identifier shaderId, ShaderType type, String source, Map<Identifier, Resource> files) {
         if (type != ShaderType.VERTEX) return source;
         boolean canPatch = tintsVanillaBlockLight() && files.containsKey(PolytoneShaderPatcher.INCLUDE_LOCATION);
-        return PolytoneShaderPatcher.onLoadVertexShader(shaderId, source, canPatch);
+        //our includ pulls in Globals, which clashes with mods that declare its members in their own blocks with same name!!
+        boolean areWeSafeToAddGlobals = shaderId.getNamespace().equals("minecraft") ||
+                PolytoneShaderPatcher.importsMojGlobals(source);
+        return PolytoneShaderPatcher.onLoadVertexShader(shaderId, source, canPatch && areWeSafeToAddGlobals);
     }
 
     @Override

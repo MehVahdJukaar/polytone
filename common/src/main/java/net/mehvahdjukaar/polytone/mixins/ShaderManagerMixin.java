@@ -15,7 +15,6 @@ import java.util.Map;
 @Mixin(ShaderManager.class)
 public abstract class ShaderManagerMixin {
 
-    //startup preloads gui shaders from the vanilla pack alone, a missing include NPEs in vanilla's import
     @ModifyArg(method = "loadShader(Lnet/minecraft/resources/Identifier;Lnet/minecraft/server/packs/resources/Resource;Lcom/mojang/blaze3d/shaders/ShaderType;Ljava/util/Map;Lcom/google/common/collect/ImmutableMap$Builder;)V",
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/preprocessor/GlslPreprocessor;process(Ljava/lang/String;)Ljava/util/List;"))
     private static String polytone$patchShaderSource(String source, @Local(argsOnly = true) Identifier location,
