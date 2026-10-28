@@ -18,21 +18,18 @@ public abstract class CreativeScreenPickMixin {
     @Inject(method = "render", at = @At("TAIL"))
     private void polytone$renderPickOverlay(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (CreativeTabPreview.isPickingEnabled()) {
-            NautilusCreativeTabOverlay.render(graphics, self(), mouseX, mouseY);
+            NautilusCreativeTabOverlay.render(graphics, (AbstractContainerScreen<?>) (Object) this, mouseX, mouseY);
         }
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void polytone$pickItem(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
         if (!CreativeTabPreview.isPickingEnabled()) return;
-        ItemStack picked = NautilusCreativeTabOverlay.pickAt(self(), mouseX, mouseY);
+        ItemStack picked = NautilusCreativeTabOverlay.pickAt((AbstractContainerScreen<?>) (Object) this, mouseX, mouseY);
         if (picked != null) {
             CreativeTabPreview.onPick(picked.copy());
             cir.setReturnValue(true);
         }
     }
 
-    private AbstractContainerScreen<?> self() {
-        return (AbstractContainerScreen<?>) (Object) this;
-    }
 }
