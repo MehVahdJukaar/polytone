@@ -56,7 +56,9 @@ public class ConfigsManager extends ContentManager<PolyConfig<?>> {
     public final OptionHolder<Boolean> postChainsAfterHand = builtinConfig("post_chains_after_hand", "shaders", true);
     public final OptionHolder<Boolean> skyDepthWrite = builtinConfig("sky_depth_write", null, false);
     public final OptionHolder<Float> attributeTimeSmoothing = builtinConfig("attribute_time_smoothing", null, 0.4f, 2, 0.05f);
-    public final OptionHolder<ColoredLightsBackend> coloredLightsBackend = builtinConfig("colored_lights_backend", "shaders", ColoredLightsBackend.BUILT_IN);
+    public final OptionHolder<ColoredLightsBackend> coloredLightsBackend = OptionHolder.create(new EnumConfig<>(ColoredLightsBackend.BUILT_IN, Optional.of("shaders"),
+            CompatHandler.VEIL ? List.of(ColoredLightsBackend.values()) : List.of(ColoredLightsBackend.OFF, ColoredLightsBackend.BUILT_IN)),
+            Polytone.res("colored_lights_backend"));
     public final OptionHolder<Float> voxelVolumeWidth = builtinConfig("voxel_volume_width", "shaders", 128, 32, 384, 16);
     public final OptionHolder<Float> voxelVolumeHeight = builtinConfig("voxel_volume_height", "shaders", 128, 64, 256, 16);
     public final OptionHolder<Float> farLightRange = builtinConfig("far_light_range", "shaders", 512, 0, 1024, 64);
