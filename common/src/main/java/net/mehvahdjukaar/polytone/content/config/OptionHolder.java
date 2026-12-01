@@ -45,7 +45,10 @@ public class OptionHolder<T> {
         if (element == null) return;
         DataResult<T> result = option.codec().parse(JsonOps.INSTANCE, element);
         if (result.isSuccess()) {
-            option.set(result.getOrThrow());
+            T loaded = result.getOrThrow();
+            boolean notAllowed = option.values() instanceof PolyConfig<T> c && c.validateValue(loaded).isEmpty();
+            if (notAllowed) Polytone.LOGGER.warn("Config option {} has value {} which is not available, using default", fileId, loaded);
+            else option.set(loaded);
         } else {
             Polytone.LOGGER.error("Failed to load config option {}: {}", fileId, result.error().get().message());
         }

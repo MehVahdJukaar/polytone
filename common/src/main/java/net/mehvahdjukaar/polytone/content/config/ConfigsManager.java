@@ -55,7 +55,9 @@ public class ConfigsManager extends ContentManager<PolyConfig<?>> {
     public final OptionHolder<Boolean> particlesOffThread = builtinConfig("custom_particles_async", false, "particles");
     public final OptionHolder<Boolean> showConfigButton = builtinConfig("show_config_button", true, null);
     public final OptionHolder<Boolean> postShadersOccludeHeldItems = builtinConfig("post_shaders_occlude_held_items", true, "shaders");
-    public final OptionHolder<ColoredLightsBackend> coloredLightsBackend = builtinConfig("colored_lights_backend", ColoredLightsBackend.BUILT_IN, "shaders");
+    public final OptionHolder<ColoredLightsBackend> coloredLightsBackend = OptionHolder.create(new EnumConfig<>(ColoredLightsBackend.BUILT_IN, Optional.of("shaders"),
+            CompatHandler.VEIL ? List.of(ColoredLightsBackend.values()) : List.of(ColoredLightsBackend.OFF, ColoredLightsBackend.BUILT_IN)),
+            Polytone.res("colored_lights_backend"));
     public final OptionHolder<Float> voxelVolumeWidth = builtinConfig("voxel_volume_width", 128, 32, 384, 16, "shaders");
     public final OptionHolder<Float> voxelVolumeHeight = builtinConfig("voxel_volume_height", 128, 64, 256, 16, "shaders");
     public final OptionHolder<Float> farLightRange = builtinConfig("far_light_range", 512, 0, 1024, 64, "shaders");

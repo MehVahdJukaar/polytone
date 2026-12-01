@@ -23,15 +23,20 @@ public class EnumConfig<E extends Enum<E> & StringRepresentable> extends PolyCon
     private final Codec<E> codec;
 
     public EnumConfig(E defaultValue, Optional<String> section) {
+        this(defaultValue, section, List.of(defaultValue.getDeclaringClass().getEnumConstants()));
+    }
+
+    public EnumConfig(E defaultValue, Optional<String> section, List<E> allowed) {
         super(Optional.empty(), Map.of(), Map.of(), 0, section, Optional.empty(),
                 Optional.empty(), false, Map.of(), defaultValue);
         E[] constants = defaultValue.getDeclaringClass().getEnumConstants();
-        this.values = List.of(constants);
+        this.values = List.copyOf(allowed);
         this.codec = StringRepresentable.fromEnum(() -> constants);
     }
 
     @Override
     public Optional<E> validateValue(E object) {
+        if (!values.contains(object)) return Optional.empty();
         return Optional.of(object);
     }
 
