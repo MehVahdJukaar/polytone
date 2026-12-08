@@ -43,6 +43,7 @@ import net.mehvahdjukaar.polytone.content.tabs.CreativeTabsModifiersManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -53,6 +54,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.core.LoggerContext;
@@ -140,15 +142,13 @@ public class Polytone {
     public static void init(boolean devEnv, boolean forge) {
         Identifier.tryParse("#invalid:Identifier");
 
-        // CONFIGS goes first (see MANAGERS ordering): config values feed require_config conditions and
-        // config() expressions used by everything else, so they must be up to date before any other reloader parses.
         COMPOUND_RELOADER = new PolytoneReloadManager(MANAGERS.toArray(ContentManager[]::new));
         ADDON_CONTENT_MANAGERS.forEach(COMPOUND_RELOADER::add);
         PlatStuff.addClientReloadListener(() -> COMPOUND_RELOADER,
                 res("polytone_stuff"));
         isDevEnv = devEnv;
         isForge = forge;
-        // Marks Polytone as up so bootstrap-early mixins can safely start consulting it (see PolytoneInit).
+
         PolytoneInit.INITIALIZED = true;
         //ItemModelOverrideList.testTrie();
         //GenericDirectorySpriteSource.init();
@@ -157,7 +157,7 @@ public class Polytone {
         if (CompatHandler.IRIS) IrisCompat.init();
         if (CompatHandler.NAUTILUS) PolytoneNautilus.init();
         if (CompatHandler.DISTANT_HORIZONS) DistantHorizonsCompat.init();
-
+        Vec3.atBottomCenterOf()
         //weather darken and other fog custom
         //independent fog env fog and sky fog stuff. also independent from render distnace
         //starts customizaton
