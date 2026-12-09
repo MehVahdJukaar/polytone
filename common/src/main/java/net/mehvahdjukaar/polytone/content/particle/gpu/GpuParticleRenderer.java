@@ -147,12 +147,12 @@ public final class GpuParticleRenderer implements ICustomParticleFactory, AutoCl
                         .withDepthStencilState(DepthStencilState.DEFAULT);
             }
             pipeline = builder.build();
-            if (RenderSystem.getCompiledPipelineNullable(pipeline) == null) {
-                Polytone.LOGGER.error("Failed to compile shader {} for gpu particle {}", type.shader(), id);
-                shaderFailed = true;
-                pipeline = null;
-                return null;
-            }
+        }
+        if (RenderSystem.getCompiledPipelineNullable(pipeline) == null) {
+            Polytone.LOGGER.error("Failed to compile shader {} for gpu particle {}", type.shader(), id);
+            shaderFailed = true;
+            pipeline = null;
+            return null;
         }
         return pipeline;
     }
