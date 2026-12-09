@@ -157,7 +157,6 @@ public class Polytone {
         if (CompatHandler.IRIS) IrisCompat.init();
         if (CompatHandler.NAUTILUS) PolytoneNautilus.init();
         if (CompatHandler.DISTANT_HORIZONS) DistantHorizonsCompat.init();
-        Vec3.atBottomCenterOf()
         //weather darken and other fog custom
         //independent fog env fog and sky fog stuff. also independent from render distnace
         //starts customizaton
