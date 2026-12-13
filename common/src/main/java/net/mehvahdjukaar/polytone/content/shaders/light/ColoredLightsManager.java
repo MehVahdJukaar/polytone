@@ -1,17 +1,18 @@
 package net.mehvahdjukaar.polytone.content.shaders.light;
 
-import net.mehvahdjukaar.polytone.common.struc.AssetsFiles;
-import net.mehvahdjukaar.polytone.common.reloader.ContentManager;
 import com.google.gson.JsonElement;
 import net.mehvahdjukaar.polytone.Polytone;
+import net.mehvahdjukaar.polytone.api.IShaderInputPatch;
+import net.mehvahdjukaar.polytone.api.IShaderInputs;
+import net.mehvahdjukaar.polytone.api.IShaderSourcePatch;
+import net.mehvahdjukaar.polytone.api.ResolvedPointLight;
+import net.mehvahdjukaar.polytone.common.reloader.ContentManager;
+import net.mehvahdjukaar.polytone.common.struc.AssetsFiles;
 import net.mehvahdjukaar.polytone.compat.CompatHandler;
 import net.mehvahdjukaar.polytone.compat.VeilCompat;
-import net.mehvahdjukaar.polytone.content.shaders.GLHelper;
-import net.mehvahdjukaar.polytone.api.IShaderInputs;
-import net.mehvahdjukaar.polytone.api.IShaderInputPatch;
-import net.mehvahdjukaar.polytone.api.IShaderSourcePatch;
-import net.mehvahdjukaar.polytone.content.shaders.PolytoneShaderPatcher;
 import net.mehvahdjukaar.polytone.content.config.ConfigsManager.ColoredLightsBackend;
+import net.mehvahdjukaar.polytone.content.shaders.GLHelper;
+import net.mehvahdjukaar.polytone.content.shaders.PolytoneShaderPatcher;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.core.BlockPos;
@@ -29,11 +30,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.AlwaysTrueTest;
-import net.mehvahdjukaar.polytone.api.ResolvedPointLight;
+import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -236,6 +237,11 @@ public class ColoredLightsManager extends ContentManager<ColoredLightEntry> impl
             if (alreadyLit) return;
             addBlockLight(block, (state, pos, level) -> state.getLightEmission() > 0 ?
                     new ResolvedPointLight(color, state.getLightEmission()) : null, AlwaysTrueTest.INSTANCE);
+            Item item = block.asItem();
+            if (item != Items.AIR && block.defaultBlockState().getLightEmission() > 0) {
+                addItemLight(item, (stack, holder, level) -> new ResolvedPointLight(color,
+                        block.defaultBlockState().getLightEmission()));
+            }
         });
     }
 
