@@ -33,6 +33,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
@@ -240,6 +241,11 @@ public class ColoredLightsManager extends ContentManager<ColoredLightEntry> impl
             if (alreadyLit) return;
             addBlockLight(block, (state, pos, level) -> state.getLightEmission() > 0 ?
                     new ResolvedPointLight(color, state.getLightEmission()) : null, AlwaysTrueTest.INSTANCE);
+            Item item = block.asItem();
+            if (item != Items.AIR && block.defaultBlockState().getLightEmission() > 0) {
+                addItemLight(item, (stack, holder, level) -> new ResolvedPointLight(color,
+                        block.defaultBlockState().getLightEmission()));
+            }
         });
     }
 
