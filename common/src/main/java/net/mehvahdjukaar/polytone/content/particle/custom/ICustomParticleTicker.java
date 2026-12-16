@@ -9,6 +9,10 @@ public interface ICustomParticleTicker {
 
     void tick(CustomParticleInstance particle, ClientLevel level);
 
+    default boolean setsPosition() {
+        return false;
+    }
+
     Codec<ICustomParticleTicker> CODEC = SchemaCodecs.alternatives(
             "multi", MultiExpressionParticleTicker.CODEC,
             "expression", IParticleExp.CODEC.xmap(e -> e::evaluate,

@@ -10,7 +10,6 @@ import net.mehvahdjukaar.codecui.SchemaCodecs;
 import net.mehvahdjukaar.codecui.SchemaRecord;
 import net.mehvahdjukaar.polytone.content.particle.ParticleParticleEmitter;
 import net.mehvahdjukaar.polytone.content.sound.ParticleSoundEmitter;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleRenderType;
@@ -157,6 +156,14 @@ public class CustomParticleType implements ICustomParticleFactory {
             throw new IllegalStateException("Sprite set not set for custom particle type");
         }
 
+        ExclusionGrid grid = exclusionRadius > 0 ? Polytone.CUSTOM_PARTICLES.exclusionGrid(this) : null;
+        //ticker that sets x/y/z moves particle on its first run. so then spacing waits for initTick
+        boolean spacedAfterInit = grid != null && ticker.setsPosition();
+        if (grid != null && !spacedAfterInit && grid.isSpaceTaken(x, y, z)) {
+            return null;
+        }
+
+
         BlockState state = opt instanceof BlockParticleOption bp ? bp.getState() : null;
         CustomParticleInstance newParticle = new CustomParticleInstance(world, x, y, z, xSpeed, ySpeed, zSpeed, state, this);
         if (opt instanceof ExtraDataParticleOptions ep) ep.apply(newParticle);
@@ -170,41 +177,17 @@ public class CustomParticleType implements ICustomParticleFactory {
 
         //tick once
         //todo replace   initializer with ticker
-        if (Polytone.CONFIGS.particlesOffThread.get() && !ParticlePreviewState.active()) {
+        if (Polytone.CONFIGS.particlesOffThread.get() && !ParticlePreviewState.active() && !spacedAfterInit) {
             PolytoneAsyncParticles.enqueueInit(newParticle);
         } else {
             newParticle.initTick();
             if (!newParticle.isAlive()) {
                 return null;
             }
+            if (spacedAfterInit && grid.isSpaceTaken(newParticle.x, newParticle.y, newParticle.z)) return null;
         }
-        if (exclusionRadius > 0) {
-            ParticleRenderType particleRenderType = this.getParticleGroup();
-            double radiusSquared = exclusionRadius * exclusionRadius;
-            var particleQueue = Minecraft.getInstance().particleEngine.particles.get(particleRenderType);
-
-            if (particleQueue != null) {
-                for (var p : particleQueue.particles) {
-                    //hack
-                    if (p instanceof CustomParticleInstance inst && inst.type == this) {
-                        //calculate distance between p and newParticle
-                        double distSqrt = Mth.lengthSquared(
-                                inst.x - newParticle.x,
-                                inst.y - newParticle.y,
-                                inst.z - newParticle.z);
-
-                        if (distSqrt < radiusSquared) {
-                            if (inst.hasAgeLeft()) {
-                                //If it is still alive, we should not spawn a new one in the same place.
-                                return null;
-                            } else {
-                                //It's dead, but still present - remove it to make room for the new one
-                                inst.remove();
-                            }
-                        }
-                    }
-                }
-            }
+        if (grid != null) {
+            grid.add(newParticle);
         }
         return newParticle;
     }

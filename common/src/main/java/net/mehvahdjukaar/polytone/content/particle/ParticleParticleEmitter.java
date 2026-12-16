@@ -89,7 +89,8 @@ public record ParticleParticleEmitter(
                 if (biomes.isPresent() && !biomes.get().contains(level.getBiome(pos))) return;
                 if (predicate != AlwaysTrueTest.INSTANCE && !predicate.test(level.getBlockState(pos), pos, rand)) return;
             }
-            for (int i = 0; i < count.evaluate(particle, level); i++) {
+            double n = count.evaluate(particle, level);
+            for (int i = 0; i < n; i++) {
                 ParticleOptions po = getParticleOptions(particle, level);
                 if (po == null) return;
                 if (!TokenBucketTracker.canEmitParticle(this)) return;
