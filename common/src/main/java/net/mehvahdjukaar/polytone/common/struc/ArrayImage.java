@@ -1,5 +1,6 @@
 package net.mehvahdjukaar.polytone.common.struc;
 
+import net.mehvahdjukaar.polytone.common.ColorUtils;
 import net.mehvahdjukaar.polytone.common.StrUtils;
 import com.mojang.blaze3d.platform.NativeImage;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
@@ -65,12 +66,7 @@ public record ArrayImage(int[][] pixels, int width, int height) {
             for (int i = 0; i < height; ++i) {
                 for (int j = 0; j < width; ++j) {
                     int pixel = nativeImage.getPixelRGBA(j, i);
-                    pixelMatrix[i][j] = FastColor.ARGB32.color(
-                            FastColor.ABGR32.alpha(pixel),
-                            FastColor.ABGR32.red(pixel),
-                            FastColor.ABGR32.green(pixel),
-                            FastColor.ABGR32.blue(pixel)
-                    );
+                    pixelMatrix[i][j] = ColorUtils.abgrToArgb(pixel);
                 }
             }
             return pixelMatrix;

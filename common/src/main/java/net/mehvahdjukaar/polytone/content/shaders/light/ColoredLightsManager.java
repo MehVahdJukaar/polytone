@@ -234,13 +234,17 @@ public class ColoredLightsManager extends ContentManager<ColoredLightEntry> impl
     private void addTextureLights() {
         textureLightColors.forEach((block, color) -> {
             boolean alreadyLit = blocks.containsKey(block) || blockStateAliases.containsKey(block.defaultBlockState());
-            if (alreadyLit) return;
-            addBlockLight(block, (state, pos, level) -> state.getLightEmission() > 0 ?
-                    new ResolvedPointLight(color, state.getLightEmission()) : null, AlwaysTrueTest.INSTANCE);
+            if (!alreadyLit) {
+                addBlockLight(block, (state, pos, level) -> state.getLightEmission() > 0 ?
+                        new ResolvedPointLight(color, state.getLightEmission()) : null, AlwaysTrueTest.INSTANCE);
+            }
+
             Item item = block.asItem();
-            if (item != Items.AIR && block.defaultBlockState().getLightEmission() > 0) {
-                addItemLight(item, (stack, holder, level) -> new ResolvedPointLight(color,
-                        block.defaultBlockState().getLightEmission()));
+            boolean itemAlreadyLit = items.containsKey(item) || itemAliases.containsKey(item);
+
+            if (item != Items.AIR && !itemAlreadyLit) {
+                int emission = block.defaultBlockState().getLightEmission();
+                addItemLight(item, (stack, holder, level) -> new ResolvedPointLight(color, emission));
             }
         });
     }

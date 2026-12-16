@@ -3,6 +3,7 @@ package net.mehvahdjukaar.polytone.content.shaders.voxel;
 import net.mehvahdjukaar.polytone.Polytone;
 import net.mehvahdjukaar.polytone.api.VoxelCell;
 import net.mehvahdjukaar.polytone.api.VoxelDataProvider;
+import net.mehvahdjukaar.polytone.common.ColorUtils;
 import net.mehvahdjukaar.polytone.content.shaders.light.ColoredLightsManager;
 import net.mehvahdjukaar.polytone.api.ResolvedPointLight;
 import net.mehvahdjukaar.polytone.content.shaders.GLHelper;
@@ -135,7 +136,7 @@ public class CellPalette implements AutoCloseable {
     //rgb already dimmed by the emission level, 0 when it doesnt emit
     public int emittedLightOf(char index) {
         PaletteEntry e = entries[index];
-        return e.emission == 0 ? 0 : scaleColor(e.lightColor, e.emission / 15f);
+        return (e.emission == 0) ? 0 : ColorUtils.scaleRgb(e.lightColor, e.emission / 15f);
     }
 
     public boolean spreadsLightLike(char index, char other) {
@@ -291,13 +292,6 @@ public class CellPalette implements AutoCloseable {
         return faces;
     }
 
-    private static int scaleColor(int rgb, float brightness) {
-        int r = Mth.clamp((int) (((rgb >> 16) & 0xFF) * brightness), 0, 255);
-        int g = Mth.clamp((int) (((rgb >> 8) & 0xFF) * brightness), 0, 255);
-        int b = Mth.clamp((int) ((rgb & 0xFF) * brightness), 0, 255);
-        return r << 16 | g << 8 | b;
-    }
-
     private void uploadTexture() {
         ByteBuffer pixels = MemoryUtil.memCalloc(MAX_ENTRIES * BYTES_PER_ENTRY);
         for (int i = 0; i < MAX_ENTRIES; i++) {
@@ -361,7 +355,7 @@ public class CellPalette implements AutoCloseable {
                     //no position here, one entry per state for the whole volume. range stays the blockstate's own, radius is for veil
                     ResolvedPointLight props = rule.resolve(state, lightState, Vec3.ZERO, Minecraft.getInstance().level);
                     if (props == null) continue;
-                    lightColor = scaleColor(props.color(), props.brightness());
+                    lightColor = ColorUtils.scaleRgb(props.color(), props.brightness());
                 } catch (Exception e) {
                     Polytone.LOGGER.error("Failed to evaluate colored light for {}", state, e);
                 }

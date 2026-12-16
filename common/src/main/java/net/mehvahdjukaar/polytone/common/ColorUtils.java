@@ -7,6 +7,8 @@ import net.mehvahdjukaar.codecui.Schema;
 import net.mehvahdjukaar.codecui.SchemaCodec;
 import net.mehvahdjukaar.polytone.mixins.accessor.BiomeAccessor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 
@@ -62,6 +64,38 @@ public class ColorUtils {
         return hasAlpha
                 ? "#" + String.format("%08X", color)
                 : "#" + String.format("%06X", color & 0xFFFFFF);
+    }
+
+    //0 to 1
+    public static double luminance(int r, int g, int b) {
+        return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255d;
+    }
+
+    public static double chroma(int r, int g, int b) {
+        return (Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b))) / 255d;
+    }
+
+    //NativeImage pixels are abgr
+    public static int abgrToArgb(int abgr) {
+        return FastColor.ARGB32.color(FastColor.ABGR32.alpha(abgr), FastColor.ABGR32.red(abgr),
+                FastColor.ABGR32.green(abgr), FastColor.ABGR32.blue(abgr));
+    }
+
+    //drops alpha
+    public static int scaleRgb(int rgb, float scale) {
+        int r = Mth.clamp((int) (((rgb >> 16) & 0xFF) * scale), 0, 255);
+        int g = Mth.clamp((int) (((rgb >> 8) & 0xFF) * scale), 0, 255);
+        int b = Mth.clamp((int) ((rgb & 0xFF) * scale), 0, 255);
+        return r << 16 | g << 8 | b;
+    }
+
+    //full brightness and more saturation. boosts pastels a lot, grays stay gray
+    public static int makeVibrant(int rgb) {
+        float[] hsv = argbToHsv(rgb);
+        float grayness = 1 - hsv[1];
+        float saturation = 1 - grayness * grayness;
+
+        return Color.HSBtoRGB(hsv[0], saturation, 1) & 0xFFFFFF;
     }
 
     public static float[] argbToHsv(int argb) {
