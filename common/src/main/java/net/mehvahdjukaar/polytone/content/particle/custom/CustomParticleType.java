@@ -9,7 +9,6 @@ import net.mehvahdjukaar.codecui.SchemaCodecs;
 import net.mehvahdjukaar.codecui.SchemaRecord;
 import net.mehvahdjukaar.polytone.content.particle.ParticleParticleEmitter;
 import net.mehvahdjukaar.polytone.content.sound.ParticleSoundEmitter;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleRenderType;
@@ -145,12 +144,26 @@ public class CustomParticleType implements ICustomParticleFactory {
         return forceSpawn;
     }
 
+    //just for the editor
+    public CustomParticleInstance createPreviewInstance(ClientLevel level, double x, double y, double z,
+                                                        @Nullable BlockState state) {
+        return new CustomParticleInstance(level, x, y, z, 0, 0, 0, state, this);
+    }
+
     @Override
     public Particle createParticle(ParticleOptions opt, ClientLevel world,
                                    double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
         if (!spritePicker.hasSprites()) {
             throw new IllegalStateException("Sprite set not set for custom particle type");
         }
+
+        ExclusionGrid grid = exclusionRadius > 0 ? Polytone.CUSTOM_PARTICLES.exclusionGrid(this) : null;
+        //ticker that sets x/y/z moves particle on its first run. so then spacing waits for initTick
+        boolean spacedAfterInit = grid != null && ticker.setsPosition();
+        if (grid != null && !spacedAfterInit && grid.isSpaceTaken(x, y, z)) {
+            return null;
+        }
+
 
         BlockState state = opt instanceof BlockParticleOption bp ? bp.getState() : null;
         CustomParticleInstance newParticle = new CustomParticleInstance(world, x, y, z, xSpeed, ySpeed, zSpeed, state, this);
@@ -164,47 +177,22 @@ public class CustomParticleType implements ICustomParticleFactory {
         }
 
         //todo replace   initializer with ticker
-        if (Polytone.CONFIGS.particlesOffThread.get()) {
+        if (Polytone.CONFIGS.particlesOffThread.get() && !spacedAfterInit) {
             PolytoneAsyncParticleHandler.enqueueInit(newParticle);
         } else {
             newParticle.initTick();
             if (!newParticle.isAlive()) {
                 return null;
             }
+            if (spacedAfterInit && grid.isSpaceTaken(newParticle.x, newParticle.y, newParticle.z)) return null;
         }
-        if (exclusionRadius > 0) {
-            ParticleRenderType particleRenderType = this.getParticleGroup();
-            double radiusSquared = exclusionRadius * exclusionRadius;
-            var particleQueue = Minecraft.getInstance().particleEngine.particles.get(particleRenderType);
-
-            if (particleQueue != null) {
-                for (var p : particleQueue) {
-                    //hack
-                    if (p instanceof CustomParticleInstance inst && inst.type == this) {
-                        double distSqrt = Mth.lengthSquared(
-                                inst.x - newParticle.x,
-                                inst.y - newParticle.y,
-                                inst.z - newParticle.z);
-
-                        if (distSqrt < radiusSquared) {
-                            if (inst.hasAgeLeft()) {
-                                //If it is still alive, we should not spawn a new one in the same place.
-                                return null;
-                            } else {
-                                //It's dead, but still present - remove it to make room for the new one
-                                inst.remove();
-                            }
-                        }
-                    }
-                }
-            }
+        if (grid != null) {
+            grid.add(newParticle);
         }
         return newParticle;
     }
 
     public ParticleRenderType getParticleGroup() {
-        if (renderType == ParticleRenderMode.INVISIBLE) return ParticleRenderType.NO_RENDER;
-        // must match CustomParticleInstance.getRenderType() so the particle engine buckets these together
         return model != null ? ParticleRenderType.CUSTOM : renderType.getParticle();
     }
 
@@ -212,12 +200,6 @@ public class CustomParticleType implements ICustomParticleFactory {
         return spritePicker.getSpriteSet();
     }
 
-    // Preview only: build an instance (running the initializer, as the constructor does) without the
-    // world collision / async / exclusion-radius machinery createParticle adds. Sprites must be set.
-    public CustomParticleInstance createPreviewInstance(ClientLevel level, double x, double y, double z,
-                                                        @Nullable BlockState state) {
-        return new CustomParticleInstance(level, x, y, z, 0, 0, 0, state, this);
-    }
 
     @Override
     public void setSpriteSet(SpriteSet spriteSet) {

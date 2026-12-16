@@ -67,22 +67,12 @@ public record ParticleParticleEmitter(
             i.optional("biomes", CodecUtils.forwardAwareHomogeneousList(Registries.BIOME), ParticleParticleEmitter::biomes)
     ).apply(i, ParticleParticleEmitter::new));
 
-
-    // the editor preview swaps in its own sink to capture children; returns false to stop emitting
-    // more this tick (throttled or full)
-    public interface ParticleSink {
-        boolean emit(ParticleParticleEmitter emitter, Level level, ParticleOptions options,
-                     double x, double y, double z, double dx, double dy, double dz);
-    }
-
     public static final ParticleSink GAME_SINK = (emitter, level, po, x, y, z, dx, dy, dz) -> {
         if (!TokenBucketTracker.canEmitParticle(emitter)) return false;
         Polytone.CUSTOM_PARTICLES.spawnInWorld(po, level, x, y, z, dx, dy, dz);
         return true;
     };
 
-    // Per-thread: game emitters tick on worker threads (default sink), the editor preview on the render
-    // thread (its own sink), so the two never cross.
     private static final ThreadLocal<ParticleSink> SINK = ThreadLocal.withInitial(() -> GAME_SINK);
 
     public static void setSink(@Nullable ParticleSink sink) {
@@ -107,7 +97,8 @@ public record ParticleParticleEmitter(
                 if (predicate != AlwaysTrueTest.INSTANCE && !predicate.test(level.getBlockState(pos), rand)) return;
             }
             ParticleSink sink = SINK.get();
-            for (int i = 0; i < count.evaluate(particle, level); i++) {
+            double n = count.evaluate(particle, level);
+            for (int i = 0; i < n; i++) {
                 ParticleOptions po = getParticleOptions(particle, level);
                 if (po == null) return;
                 double sx = particle.x + x.evaluate(particle, level);
@@ -138,4 +129,10 @@ public record ParticleParticleEmitter(
         return this.particle.resolveOptions(null);
     }
 
+
+
+    public interface ParticleSink {
+        boolean emit(ParticleParticleEmitter emitter, Level level, ParticleOptions options,
+                     double x, double y, double z, double dx, double dy, double dz);
+    }
 }

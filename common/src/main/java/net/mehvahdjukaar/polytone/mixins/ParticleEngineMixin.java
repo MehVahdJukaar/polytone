@@ -80,7 +80,8 @@ public abstract class ParticleEngineMixin {
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
-    private void polytone$dispatchAsyncParticleTicks(CallbackInfo ci) {
+    private void polytone$afterTick(CallbackInfo ci) {
+        Polytone.CUSTOM_PARTICLES.clearExclusionGrids();
         if (Polytone.CONFIGS.particlesOffThread.get()) {
             PolytoneAsyncParticleHandler.dispatch();
         }
@@ -90,11 +91,13 @@ public abstract class ParticleEngineMixin {
     private void polytone$joinBeforeLevelChange(CallbackInfo ci) {
         PolytoneAsyncParticleHandler.awaitTicks();
         Polytone.COLORED_LIGHTS.onParticlesCleared();
+        Polytone.CUSTOM_PARTICLES.clearExclusionGrids();
     }
 
     @Inject(method = "clearParticles", at = @At("HEAD"))
     private void polytone$joinBeforeClear(CallbackInfo ci) {
         PolytoneAsyncParticleHandler.awaitTicks();
         Polytone.COLORED_LIGHTS.onParticlesCleared();
+        Polytone.CUSTOM_PARTICLES.clearExclusionGrids();
     }
 }

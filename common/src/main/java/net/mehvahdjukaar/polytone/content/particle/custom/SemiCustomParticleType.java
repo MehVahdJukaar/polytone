@@ -88,10 +88,8 @@ public class SemiCustomParticleType implements ICustomParticleFactory {
 
                 BlockPos pos = BlockPos.containing(x, y, z);
 
-                if (initializer != null && particle instanceof SingleQuadParticle sqp) {
-                    initializer.initialize(sqp, level, state, pos);
-
-
+                if (particle instanceof SingleQuadParticle sqp) {
+                    if (initializer != null) initializer.initialize(sqp, level, state, pos);
                     if (opt instanceof ExtraDataParticleOptions eo) eo.apply(sqp);
                 }
 

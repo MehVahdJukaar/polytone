@@ -33,6 +33,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -41,6 +42,7 @@ public class CustomParticlesManager extends ContentManager<ICustomParticleFactor
     public final MapRegistry<ICustomParticleFactory> customParticleFactories = new MapRegistry<>("Custom Particles");
     private final Map<ParticleType<?>, ParticleProvider<?>> overwrittenVanillaProviders = new HashMap<>();
     public final GpuParticles gpuParticles = new GpuParticles();
+    private final Map<CustomParticleType, ExclusionGrid> exclusionGrids = new IdentityHashMap<>();
 
     // labeled() only adds the editor labels, the wire codec does its own dispatch
     public static final SchemaCodec<ICustomParticleFactory> CUSTOM_OR_SEMI_CUSTOM_CODEC = SchemaCodecs.labeled(
@@ -55,6 +57,14 @@ public class CustomParticlesManager extends ContentManager<ICustomParticleFactor
                 .folders("custom_particles"));
     }
 
+
+    public ExclusionGrid exclusionGrid(CustomParticleType type) {
+        return exclusionGrids.computeIfAbsent(type, ExclusionGrid::new);
+    }
+
+    public void clearExclusionGrids() {
+        exclusionGrids.clear();
+    }
 
     //just gathers the custom models if any are there
     @Override

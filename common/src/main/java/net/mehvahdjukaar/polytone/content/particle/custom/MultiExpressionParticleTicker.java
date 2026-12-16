@@ -58,6 +58,11 @@ public record MultiExpressionParticleTicker(@Nullable IParticleExp x,
         );
     }
 
+    @Override
+    public boolean setsPosition() {
+        return x != null || y != null || z != null;
+    }
+
     public void tick(CustomParticleInstance particle, ClientLevel level) {
         if (this.roll != null) {
             particle.roll = (float) this.roll.evaluate(particle, level);
@@ -85,6 +90,10 @@ public record MultiExpressionParticleTicker(@Nullable IParticleExp x,
         }
         if (this.z != null) {
             particle.z = this.z.evaluate(particle, level);
+        }
+        //keep the bbox in sync. move() goes off that and would put us back where we were
+        if (setsPosition()) {
+            particle.setPos(particle.x, particle.y, particle.z);
         }
         if (this.dx != null) {
             particle.xd = this.dx.evaluate(particle, level);
