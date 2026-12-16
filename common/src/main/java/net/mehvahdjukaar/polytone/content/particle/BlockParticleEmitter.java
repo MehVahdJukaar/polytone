@@ -95,12 +95,13 @@ public record BlockParticleEmitter(
                 var biome = level.getBiome(pos);
                 if (!biomes.get().contains(biome)) return;
             }
-            for (int i = 0; i < count.evaluate(level, v, state); i++) {
+            double n = count.evaluate(level, v, state);
+            for (int i = 0; i < n; i++) {
+                if (!TokenBucketTracker.canEmitParticle(this)) return;
                 CustomParticleInstance.setStateHack(state);
 
-                ParticleOptions po = getParticleOptions(level, pos, state);
+                ParticleOptions po = getParticleOptions(level, v, state);
                 if (po == null) return;
-                if (!TokenBucketTracker.canEmitParticle(this)) return;
                 var pp = spawnLocation.getLocation(pos, state, level.getRandom());
                 level.addAlwaysVisibleParticle(po,
                         pp.x() + x.evaluate(level, v, state),
@@ -114,10 +115,9 @@ public record BlockParticleEmitter(
         }
     }
 
-    private @Nullable ParticleOptions getParticleOptions(ClientLevel level, BlockPos pos, BlockState state) {
+    private @Nullable ParticleOptions getParticleOptions(ClientLevel level, Vec3 v, BlockState state) {
         if (particle.isDynamic()) {
             Map<String, Float> map = new HashMap<>();
-            Vec3 v = Vec3.atCenterOf(pos);
             r.ifPresent(exp -> map.put("red", (float) exp.evaluate(level, v, state)));
             g.ifPresent(exp -> map.put("green", (float) exp.evaluate(level, v, state)));
             b.ifPresent(exp -> map.put("blue", (float) exp.evaluate(level, v, state)));
@@ -140,7 +140,7 @@ public record BlockParticleEmitter(
             return this.name().toLowerCase(Locale.ROOT);
         }
 
-        Vec3 getLocation(BlockPos pos, BlockState state, RandomSource rand) {
+        public Vec3 getLocation(BlockPos pos, BlockState state, RandomSource rand) {
             return switch (this) {
                 case LOWER_CORNER -> Vec3.atLowerCornerOf(pos);
                 case CENTER -> Vec3.atCenterOf(pos);

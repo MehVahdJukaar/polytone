@@ -24,7 +24,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,7 +33,6 @@ import java.util.TreeMap;
 public class CustomParticleInstance extends SingleQuadParticle {
 
     public final CustomParticleType type;
-    protected final List<IParticleTickable> tickables;
     protected float oQuadSize;
     private float oRCol;
     private float oGCol;
@@ -65,10 +63,6 @@ public class CustomParticleInstance extends SingleQuadParticle {
         this.type.spritePicker.pickSprite(this, true);
 
         this.setSize(0.1f, 0.1f);
-
-        this.tickables = new ArrayList<>();
-        this.tickables.addAll(customType.sounds);
-        this.tickables.addAll(customType.particleEmitters);
 
         //for normal particles since its simple particle types (so that they can be ued in biomes) we can pass extra params
         if (state == null) state = STATE_HACK;
@@ -263,29 +257,26 @@ public class CustomParticleInstance extends SingleQuadParticle {
 
     @Override
     public void tick() {
-        if (this.removed) return; // removed off-thread last tick, culled right after this call
-        if (this.age >= this.lifetime) {
-            this.remove();
-            return;
-        }
-        if (Polytone.CONFIGS.particlesOffThread.get()) {
+        if (!Polytone.CONFIGS.particlesOffThread.get()) tickSync();
+        else if (this.isAlive() && this.hasAgeLeft()) {
             PolytoneAsyncParticles.enqueue(this); // physics + expression work runs in the parallel batch
-        } else tickInternal();
+        } else this.remove();
     }
 
     public void tickSync() {
-        if (this.removed) return;
-        if (this.age >= this.lifetime) {
-            this.remove();
-            return;
-        }
-        tickInternal();
+        if (this.isAlive() && this.hasAgeLeft()) tickInternal();
+        else this.remove();
     }
 
     void initTick() {
         this.type.ticker.tick(this, level);
         if (type.model != null) type.model.tick(this, level);
         this.setAge(0);
+        //ticker might have moved us already, prevents lerp slide
+        this.xo = this.x;
+        this.yo = this.y;
+        this.zo = this.z;
+        // otherwise first frame fades in from the initializer colors
         this.syncOldColor();
     }
 
@@ -354,9 +345,8 @@ public class CustomParticleInstance extends SingleQuadParticle {
             }
         }
         if (!this.removed && isTickTime) {
-            for (IParticleTickable tickable : this.tickables) {
-                tickable.tick(this, level);
-            }
+            for (var s : type.sounds) s.tick(this, level);
+            for (var e : type.particleEmitters) e.tick(this, level);
         }
     }
 
