@@ -55,6 +55,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.ColorResolverManager;
@@ -148,7 +149,9 @@ public class PlatStuffImpl {
 
     @Contract
     public static boolean isModLoaded(String namespace) {
-        return ModList.get().isLoaded(namespace);
+        //ModList is still null when packs get read early (fabric api does it from Options)
+        //thanks goddarn fabric on forge i hate it so much.
+        return LoadingModList.get().getModFileById(namespace) != null;
     }
 
     public static DimensionSpecialEffects getDimensionEffects(ResourceLocation id) {
@@ -314,7 +317,7 @@ public class PlatStuffImpl {
         dontCheckLoading = false;
     }
 
-    private static final boolean AC = ModList.get().isLoaded("alexscaves");
+    private static final boolean AC = isModLoaded("alexscaves");
 
 
     public static void adjustLightmapColors(ClientLevel level, float partialTicks, float skyDarken, float skyLight, float flicker, int torchX,
@@ -331,7 +334,7 @@ public class PlatStuffImpl {
     }
 
 
-    private static final boolean SS = ModList.get().isLoaded("sereneseasons");
+    private static final boolean SS = isModLoaded("sereneseasons");
 
     public static float compatSSGetSeason(Level level) {
         return SS ? (SeasonHelper.getSeasonState(level).getSubSeason().ordinal() / 11f) : 1f;
