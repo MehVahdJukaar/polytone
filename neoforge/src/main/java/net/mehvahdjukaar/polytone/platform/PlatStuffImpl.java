@@ -47,6 +47,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.client.ColorResolverManager;
 import net.neoforged.neoforge.client.CreativeModeTabSearchRegistry;
@@ -119,7 +120,9 @@ public class PlatStuffImpl {
 
     @Contract
     public static boolean isModLoaded(String namespace) {
-        return ModList.get().isLoaded(namespace);
+        //ModList is still null when packs get read early (fabric api does it from Options)
+        //thanks goddarn fabric on forge i hate it so much.
+        return LoadingModList.get().getModFileById(namespace) != null;
     }
 
 
