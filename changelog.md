@@ -1,1 +1,2 @@
-- more fixes
+- improved particle spawn logic, especially when particles used exclusion radius. 
+- Some minor related fixes along the way
