@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.mehvahdjukaar.polytone.Polytone;
+import net.mehvahdjukaar.polytone.common.ColorUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -71,7 +72,8 @@ public class TextureLightColors {
                 avg = averageColor(image);
             }
             if (avg == -1) continue;
-            return avg & 0xFFFFFF;
+            //arbitrary color boost
+            return ColorUtils.makeVibrant(avg);
         }
         return null;
     }
@@ -94,20 +96,20 @@ public class TextureLightColors {
         return models.isEmpty() ? null : models.iterator().next();
     }
 
-    //bright pixels count more, otherwise a torch is just the stick
+    //bright/colorful pixels count more, otherwise a torch is just the stick
     private static int averageColor(NativeImage image) {
         //could be faster. whatever
         double r = 0, g = 0, b = 0, weight = 0;
         for (int y = 0; y < image.getHeight(); y++) {
             for (int x = 0; x < image.getWidth(); x++) {
                 int argb = image.getPixel(x, y);
-                int a = ARGB.alpha(argb);
-                if (a < 128) continue;
+                if (ARGB.alpha(argb) < 128) continue;
                 int pr = ARGB.red(argb);
                 int pg = ARGB.green(argb);
                 int pb = ARGB.blue(argb);
-                double w = 0.05 + (0.2126 * pr + 0.7152 * pg + 0.0722 * pb) / 255d;
-                w *= w;
+                double w = 0.05 + ColorUtils.luminance(pr, pg, pb);
+
+                w *= w * (0.2 + ColorUtils.chroma(pr, pg, pb));
                 r += pr * w;
                 g += pg * w;
                 b += pb * w;

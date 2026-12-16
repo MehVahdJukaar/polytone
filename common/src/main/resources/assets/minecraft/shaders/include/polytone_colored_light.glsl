@@ -27,8 +27,13 @@ vec4 _polyTintLightmap(vec4 vanilla, sampler2D lightMap, vec2 levels, float texe
     vec4 skyOnly = texture(lightMap, _polyLightmapUv(vec2(0.0, levels.y), texelShift));
     vec4 lit = texture(lightMap, _polyLightmapUv(vec2(level, levels.y), texelShift));
     vec3 blockLightPart = max(lit.rgb - skyOnly.rgb, 0.0);
+    
     vec3 hue = coloredLight / coloredLevel;
-    vec4 colored = vec4(skyOnly.rgb + blockLightPart * hue, lit.a);
+
+    //only brightness from vanilla, its warm tint turns blues muddy
+    float brightness = max(blockLightPart.r, max(blockLightPart.g, blockLightPart.b));
+    vec4 colored = vec4(min(skyOnly.rgb + brightness * hue, 1.0), lit.a);
+    
     float coloredShare = coloredLevel / level;
     return mix(vanilla, colored, coloredShare);
 }
