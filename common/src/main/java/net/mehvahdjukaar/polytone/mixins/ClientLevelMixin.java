@@ -13,6 +13,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -34,6 +35,12 @@ public abstract class ClientLevelMixin extends Level {
     @Inject(method = "sendBlockUpdated", at = @At("HEAD"))
     private void polytone$updateVoxelVolumeBlock(BlockPos pos, BlockState oldState, BlockState newState, int flags, CallbackInfo ci) {
         Polytone.VOXEL_VOLUME.onBlockChanged(pos, oldState, newState);
+    }
+
+    @WrapOperation(method = "getPrecipitationAt", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/biome/Biome;getPrecipitationAt(Lnet/minecraft/core/BlockPos;I)Lnet/minecraft/world/level/biome/Biome$Precipitation;"))
+    private Biome.Precipitation polytone$noRain2(Biome biome, BlockPos pos, int seaLevel, Operation<Biome.Precipitation> original) {
+        return Polytone.BIOME_MODIFIERS.getPrecipitationAt(biome, pos, seaLevel, original.call(biome, pos, seaLevel));
     }
 
     @WrapOperation(method = "doAnimateTick", at = @At(value = "INVOKE",

@@ -7,6 +7,7 @@ import net.mehvahdjukaar.polytone.common.attributes.IExtendedAttrInterpolator;
 import net.mehvahdjukaar.polytone.common.reloader.ContentManager;
 import net.mehvahdjukaar.polytone.common.struc.AssetsFiles;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
@@ -35,6 +36,7 @@ public class BiomeEffectsManager extends ContentManager<BiomeEffectModifier> {
     // built once per reload. these are queried for every sample of the interpolation kernel, and their
     // identity is what the interpolator dedupes weights by, so they must not be rebuilt on the fly
     private final Map<Biome, EnvironmentAttributeMap> postAttributes = new HashMap<>();
+    private final Map<Biome, Boolean> precipitationOverrides = new HashMap<>();
 
     private boolean hasPostAttributes = false;
 
@@ -80,6 +82,7 @@ public class BiomeEffectsManager extends ContentManager<BiomeEffectModifier> {
             BiomeEffectModifier old = modifier.apply(biome);
 
             vanillaEffects.put(biome, old);
+            modifier.hasPrecipitation().ifPresent(p -> precipitationOverrides.put(biome, p));
         }
         if (!vanillaEffects.isEmpty()) {
             Polytone.LOGGER.info("Applied {} Custom Biome Effects Properties", vanillaEffects.size());
@@ -114,6 +117,20 @@ public class BiomeEffectsManager extends ContentManager<BiomeEffectModifier> {
         hasPostAttributes = false;
         postAttributes.clear();
         alteredAttributes.clear();
+        precipitationOverrides.clear();
+    }
+
+    public boolean hasPrecipitation(Biome biome, boolean original) {
+        return precipitationOverrides.getOrDefault(biome, original);
+    }
+
+    public Biome.Precipitation getPrecipitationAt(Biome biome, BlockPos pos, int seaLevel, Biome.Precipitation original) {
+        Boolean has = precipitationOverrides.get(biome);
+        if (has == null) return original;
+        if (!has) return Biome.Precipitation.NONE;
+        if (original != Biome.Precipitation.NONE) return original;
+        //vanilla returns NONE early for biomes without precipitation, redo its temperature check
+        return biome.coldEnoughToSnow(pos, seaLevel) ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
     }
 
     public Map<Biome, BiomeEffectModifier> modifiersByBiome() {

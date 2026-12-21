@@ -1,8 +1,11 @@
 package net.mehvahdjukaar.polytone.mixins;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.mehvahdjukaar.polytone.Polytone;
 import net.minecraft.client.renderer.fog.environment.AtmosphericFogEnvironment;
+import net.minecraft.world.level.biome.Biome;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -15,6 +18,12 @@ public class AtmosphericFogEnvironmentMixin {
             target = "Lnet/minecraft/client/multiplayer/ClientLevel;getRainLevel(F)F"))
     private float polytone$scaleRainFog(float original) {
         return original * Polytone.DIMENSION_MODIFIERS.getRainFogStrength();
+    }
+
+    @WrapOperation(method = "updateRainFogState", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/biome/Biome;hasPrecipitation()Z"))
+    private boolean polytone$noRain(Biome biome, Operation<Boolean> original) {
+        return Polytone.BIOME_MODIFIERS.hasPrecipitation(biome, original.call(biome));
     }
 
     @ModifyExpressionValue(method = "getBaseColor", at = {

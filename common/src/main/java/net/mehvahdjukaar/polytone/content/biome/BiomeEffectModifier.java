@@ -38,6 +38,7 @@ public record BiomeEffectModifier(Optional<Integer> waterColor,
                                   OptOrUnset<Integer> grassColorOverride,
                                   Optional<BiomeSpecialEffects.GrassColorModifier> grassColorModifier,
                                   BiomeEnvAttributeModifications attributeModifications,
+                                  Optional<Boolean> hasPrecipitation,
                                   Targets targets) {
 
     //0 means off, do nothing
@@ -71,6 +72,7 @@ public record BiomeEffectModifier(Optional<Integer> waterColor,
             i.optional("grass_color_modifier", BiomeSpecialEffects.GrassColorModifier.CODEC, BiomeEffectModifier::grassColorModifier),
             i.optional("attributes_modifiers", BiomeEnvAttributeModifications.CODEC,
                     BiomeEnvAttributeModifications.EMPTY, BiomeEffectModifier::attributeModifications),
+            i.optional("has_precipitation", Codec.BOOL, BiomeEffectModifier::hasPrecipitation),
             i.optional("targets", Targets.codec(Registries.BIOME), Targets.EMPTY, BiomeEffectModifier::targets)
     ).apply(i, BiomeEffectModifier::new));
 
@@ -117,6 +119,7 @@ public record BiomeEffectModifier(Optional<Integer> waterColor,
                 OptOrUnset.fromOptional(effects.grassColorOverride()),
                 Optional.of(effects.grassColorModifier()),
                 BiomeEnvAttributeModifications.baseOnly(EnvironmentAttributeMapMod.wrapVanilla(attributes)),
+                Optional.empty(),
                 Targets.EMPTY
         );
     }
@@ -129,6 +132,7 @@ public record BiomeEffectModifier(Optional<Integer> waterColor,
                 OptOrUnset.empty(),
                 Optional.empty(),
                 attributes,
+                Optional.empty(),
                 Targets.EMPTY
         );
     }
@@ -142,6 +146,7 @@ public record BiomeEffectModifier(Optional<Integer> waterColor,
                 newMod.grassColorOverride.or(this.grassColorOverride),
                 newMod.grassColorModifier.or(this::grassColorModifier),
                 this.attributeModifications.merge(newMod.attributeModifications),
+                newMod.hasPrecipitation.or(this::hasPrecipitation),
                 this.targets.merge(newMod.targets)
         );
     }
