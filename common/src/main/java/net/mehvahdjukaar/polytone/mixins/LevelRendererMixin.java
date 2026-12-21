@@ -20,6 +20,8 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -45,6 +47,18 @@ public class LevelRendererMixin {
     private float polytone$modifyCloudHeight(float original) {
         Float f = Polytone.DIMENSION_MODIFIERS.modifyCloudHeight(this.level);
         return f != null ? f : original;
+    }
+
+    @WrapOperation(method = "renderSnowAndRain", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/biome/Biome;hasPrecipitation()Z"))
+    private boolean polytone$noRain(Biome biome, Operation<Boolean> original) {
+        return Polytone.BIOME_MODIFIERS.hasPrecipitation(biome, original.call(biome));
+    }
+
+    @WrapOperation(method = {"renderSnowAndRain", "tickRain"}, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/biome/Biome;getPrecipitationAt(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/biome/Biome$Precipitation;"))
+    private Biome.Precipitation polytone$noRain2(Biome biome, BlockPos pos, Operation<Biome.Precipitation> original) {
+        return Polytone.BIOME_MODIFIERS.getPrecipitationAt(biome, pos, original.call(biome, pos));
     }
 
     @WrapOperation(method = "renderHitOutline",

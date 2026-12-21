@@ -38,6 +38,7 @@ public record BiomeEffectModifier(Optional<Integer> fogColor, Optional<Integer> 
                                   Optional<AmbientAdditionsSettings> ambientAdditionsSettings,
                                   Optional<Music> backgroundMusic,
                                   Optional<FogParam> fogStart, Optional<FogParam> fogEnd,
+                                  Optional<Boolean> hasPrecipitation,
                                   Targets targets) {
 
     //0 means off, do nothing
@@ -70,6 +71,7 @@ public record BiomeEffectModifier(Optional<Integer> fogColor, Optional<Integer> 
             Music.CODEC.optionalFieldOf("music").forGetter(BiomeEffectModifier::backgroundMusic),
             SchemaCodecs.optionalAlias(FogParam.CODEC, "fog_fade", "fog_start").forGetter(BiomeEffectModifier::fogStart),
             SchemaCodecs.optionalAlias(FogParam.CODEC, "fog_radius", "fog_end").forGetter(BiomeEffectModifier::fogEnd),
+            Codec.BOOL.optionalFieldOf("has_precipitation").forGetter(BiomeEffectModifier::hasPrecipitation),
             Targets.codec(Registries.BIOME).optionalFieldOf("targets", Targets.EMPTY).forGetter(BiomeEffectModifier::targets)
     ).apply(instance, BiomeEffectModifier::new));
 
@@ -78,7 +80,7 @@ public record BiomeEffectModifier(Optional<Integer> fogColor, Optional<Integer> 
                 Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
                 Optional.empty(), Optional.empty(), Optional.empty(),
                 Optional.empty(), Optional.empty(),
-                Optional.empty(), Optional.empty(), Optional.empty(), Targets.EMPTY);
+                Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Targets.EMPTY);
     }
 
     // Other has priority
@@ -98,6 +100,7 @@ public record BiomeEffectModifier(Optional<Integer> fogColor, Optional<Integer> 
                 newMod.backgroundMusic().isPresent() ? newMod.backgroundMusic() : this.backgroundMusic(),
                 newMod.fogStart().isPresent() ? newMod.fogStart() : this.fogStart(),
                 newMod.fogEnd().isPresent() ? newMod.fogEnd() : this.fogEnd(),
+                newMod.hasPrecipitation().isPresent() ? newMod.hasPrecipitation() : this.hasPrecipitation(),
                 this.targets.merge(newMod.targets)
         );
     }

@@ -9,6 +9,7 @@ import net.mehvahdjukaar.polytone.common.Parsed;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
@@ -42,6 +43,7 @@ public class BiomeEffectsManager extends ContentManager<BiomeEffectModifier> {
 
 
     private final Map<Biome, BiomeEffectModifier> fogParametersModifiers = new HashMap<>();
+    private final Map<Biome, Boolean> precipitationOverrides = new HashMap<>();
 
     @Override
     public void parseWithLevel(AssetsFiles resources, RegistryOps<JsonElement> ops, RegistryAccess access) {
@@ -82,6 +84,7 @@ public class BiomeEffectsManager extends ContentManager<BiomeEffectModifier> {
                 if (modifier.modifyFogParameter()) {
                     fogParametersModifiers.put(biome.get(), modifier);
                 }
+                modifier.hasPrecipitation().ifPresent(p -> precipitationOverrides.put(biome.get(), p));
             }
         }
         if (!vanillaEffects.isEmpty())
@@ -110,6 +113,20 @@ public class BiomeEffectsManager extends ContentManager<BiomeEffectModifier> {
         effectsToApply.clear();
 
         fogParametersModifiers.clear();
+        precipitationOverrides.clear();
+    }
+
+    public boolean hasPrecipitation(Biome biome, boolean original) {
+        return precipitationOverrides.getOrDefault(biome, original);
+    }
+
+    public Biome.Precipitation getPrecipitationAt(Biome biome, BlockPos pos, Biome.Precipitation original) {
+        Boolean has = precipitationOverrides.get(biome);
+        if (has == null) return original;
+        if (!has) return Biome.Precipitation.NONE;
+        if (original != Biome.Precipitation.NONE) return original;
+        //vanilla returns NONE early for biomes without precipitation, redo its temperature check
+        return biome.coldEnoughToSnow(pos) ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
     }
 
 
