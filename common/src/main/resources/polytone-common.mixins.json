@@ -101,6 +101,7 @@
     "VariantDeserializerMixin",
     "VertexConsumerMixin",
     "WaterVisionMixin",
+    "WeatherEffectRendererMixin",
     "XpOrbMixin",
     "accessor.AbstractContainerScreenAccessor",
     "accessor.BiomeAccessor",
