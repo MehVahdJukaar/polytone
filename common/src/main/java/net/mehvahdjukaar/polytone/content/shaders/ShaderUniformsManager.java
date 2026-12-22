@@ -1,5 +1,7 @@
 package net.mehvahdjukaar.polytone.content.shaders;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -15,6 +17,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import org.jetbrains.annotations.Nullable;
 
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -22,8 +25,13 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ShaderUniformsManager extends ContentManager<ExpressionUniformBuffers> implements IShaderInputPatch {
+
+    private static final Set<String> UNIFORM_NAMES = ConcurrentHashMap.newKeySet();
+
+    private GpuBuffer unsetBuffer = null;
 
     private final List<ExpressionUniformBuffers> owned = new ArrayList<>();
     private final Map<Identifier, List<ExpressionUniformBuffers>> byShader = new HashMap<>();
@@ -36,27 +44,21 @@ public class ShaderUniformsManager extends ContentManager<ExpressionUniformBuffe
     //vanilla compiles the pipelines while we ar epreparing. names have to be known before that
     @Override
     protected void prepareSharedState(PreparableReloadListener.SharedState sharedState) {
-        registerUniformNames(getJsonsInDirectories(sharedState.resourceManager()));
-    }
+        getJsonsInDirectories(sharedState.resourceManager()).values()
+                .forEach(ShaderUniformsManager::registerUniformNames);
 
-    public static void registerExpressionUniformNames(Map<Identifier, JsonElement> jsons) {
-        for (var e : jsons.values()) {
-            if (e == null || !e.isJsonObject()) continue;
-            JsonElement uniforms = e.getAsJsonObject().get("expression_uniforms");
-            if (uniforms instanceof JsonObject obj) {
-                for (String name : obj.keySet()) {
-                    PolytoneBuiltInUniformsSet.register(name);
-                }
-            }
+        if (unsetBuffer == null) {
+            //16 byte buffer , big enough to be sued for any unbound uniform mid reload
+            unsetBuffer = RenderSystem.getDevice().createBuffer(() -> "Polytone unset uniform",
+                    GpuBuffer.USAGE_UNIFORM, ByteBuffer.allocateDirect(16));
         }
     }
 
-    private static void registerUniformNames(Map<Identifier, JsonElement> jsons) {
-        for (var e : jsons.values()) {
-            if (e instanceof JsonObject obj) {
-                for (String name : obj.keySet()) {
-                    PolytoneBuiltInUniformsSet.register(name);
-                }
+    public static void registerUniformNames(@Nullable JsonElement uniforms) {
+        if (uniforms instanceof JsonObject obj) {
+            for (String name : obj.keySet()) {
+                PolytoneBuiltInUniformsSet.register(name);
+                UNIFORM_NAMES.add(name);
             }
         }
     }
@@ -89,6 +91,9 @@ public class ShaderUniformsManager extends ContentManager<ExpressionUniformBuffe
     public void onClose() {
         synchronized (owned) {
             for (var b : owned) b.close();
+        }
+        if (unsetBuffer != null) {
+            unsetBuffer.close();
         }
     }
 
@@ -147,11 +152,23 @@ public class ShaderUniformsManager extends ContentManager<ExpressionUniformBuffe
 
     @Override
     public boolean appliesToShader(IShaderInputs shader) {
-        return buffersFor(shader.pipeline()) != null || byPostPassPipeline.containsKey(shader.pipeline().getLocation());
+        for (String name : UNIFORM_NAMES) {
+            if (shader.hasUniform(name)){
+                return true;
+            }
+        }
+        return buffersFor(shader.pipeline()) != null ||
+                byPostPassPipeline.containsKey(shader.pipeline().getLocation());
     }
 
     @Override
     public void bindToShader(IShaderInputs shader) {
+        if (unsetBuffer != null) {
+            for (String name : UNIFORM_NAMES) {
+                shader.setUniform(name, unsetBuffer.slice());
+            }
+        }
+
         RenderPipeline pipeline = shader.pipeline();
         List<ExpressionUniformBuffers> postPassBuffers = byPostPassPipeline.get(pipeline.getLocation());
         if (postPassBuffers != null) {

@@ -1,5 +1,6 @@
 package net.mehvahdjukaar.polytone.content.shaders.post;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonElement;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
@@ -58,9 +59,13 @@ public class PostChainsManager extends ContentManager<PostChainActivator> implem
 
     @Override
     protected void prepareSharedState(PreparableReloadListener.SharedState sharedState) {
-        //AssetsFiles resources = super.prepare(sharedState);
-        ShaderUniformsManager.registerExpressionUniformNames(
-                getJsonsInDirectories(sharedState.resourceManager()));
+        //early do this since vanill builds shader before we can do stuff
+        for (var json : getJsonsInDirectories(sharedState.resourceManager()).values()) {
+            if (json instanceof JsonObject jo) {
+                JsonElement expUni = jo.get("expression_uniforms");
+                ShaderUniformsManager.registerUniformNames(expUni);
+            }
+        }
     }
 
     @Override
