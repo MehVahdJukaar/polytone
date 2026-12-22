@@ -209,6 +209,10 @@ public abstract class ContentManager<O> {
     protected void earlyProcess(PreparableReloadListener.SharedState sharedState) {
     }
 
+
+    protected void prepareSharedState(PreparableReloadListener.SharedState sharedState) {
+    }
+
     protected AssetsFiles prepare(PreparableReloadListener.SharedState sharedState) {
         var resourceManager = sharedState.resourceManager();
         return new AssetsFiles(getJsonsInDirectories(resourceManager),

@@ -33,11 +33,10 @@ public class ShaderUniformsManager extends ContentManager<ExpressionUniformBuffe
         super("Shader uniforms", () -> SchemaCodec.wrap(ExpressionUniformBuffers.CODEC), "shader_modifiers");
     }
 
+    //vanilla compiles the pipelines while we ar epreparing. names have to be known before that
     @Override
-    protected AssetsFiles prepare(PreparableReloadListener.SharedState sharedState) {
-        AssetsFiles resources = super.prepare(sharedState);
-        registerUniformNames(resources.jsons());
-        return resources;
+    protected void prepareSharedState(PreparableReloadListener.SharedState sharedState) {
+        registerUniformNames(getJsonsInDirectories(sharedState.resourceManager()));
     }
 
     public static void registerExpressionUniformNames(Map<Identifier, JsonElement> jsons) {

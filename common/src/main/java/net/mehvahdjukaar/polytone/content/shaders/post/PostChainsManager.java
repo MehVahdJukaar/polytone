@@ -57,10 +57,10 @@ public class PostChainsManager extends ContentManager<PostChainActivator> implem
     }
 
     @Override
-    protected AssetsFiles prepare(PreparableReloadListener.SharedState sharedState) {
-        AssetsFiles resources = super.prepare(sharedState);
-        ShaderUniformsManager.registerExpressionUniformNames(resources.jsons());
-        return resources;
+    protected void prepareSharedState(PreparableReloadListener.SharedState sharedState) {
+        //AssetsFiles resources = super.prepare(sharedState);
+        ShaderUniformsManager.registerExpressionUniformNames(
+                getJsonsInDirectories(sharedState.resourceManager()));
     }
 
     @Override

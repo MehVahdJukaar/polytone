@@ -38,6 +38,17 @@ public class PolytoneReloadManager implements PreparableReloadListener {
     }
 
     @Override
+    public void prepareSharedState(SharedState sharedState) {
+        for (var c : children) {
+            try {
+                c.prepareSharedState(sharedState);
+            } catch (RuntimeException e) {
+                Polytone.LOGGER.error("{} failed to read some resources early", c, e);
+            }
+        }
+    }
+
+    @Override
     public CompletableFuture<Void> reload(SharedState sharedState, Executor backgroundExecutor, PreparationBarrier preparationBarrier, Executor gameExecutor) {
         List<CompletableFuture<?>> futures = children.stream()
                 .map(child -> CompletableFuture.supplyAsync(() -> child.prepare(sharedState), backgroundExecutor))
