@@ -22,9 +22,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 
-// Legacy exp4j-backed axis getter. Implements IColormapExp so it can sit alongside the MVEL
-// ColormapExp as a colormap-axis alternative (matches 1.21.11). Item/variant-texture consumers
-// still call getValue(...) directly.
 public class ColormapExpressionProvider extends PolytoneExpression implements IColormapExp {
 
     //Keywords
@@ -86,8 +83,6 @@ public class ColormapExpressionProvider extends PolytoneExpression implements IC
         return this.hasState;
     }
 
-    // IColormapExp entry point (colormap axis). exp4j reads live world state itself, so the level arg
-    // is unused here; we just adapt the Vec3 pos to the BlockPos-based getValue.
     @Override
     public float evaluate(@NotNull BlockAndTintGetter level, @Nullable BlockState state, @Nullable Vec3 pos,
                           @Nullable Biome biome, @Nullable BiomeIdMapper mapper, @Nullable ItemStack stack) {
@@ -143,7 +138,9 @@ public class ColormapExpressionProvider extends PolytoneExpression implements IC
             vb.setVariable(PLAYER_SPEED_SQUARED, ClientFrameTicker.getPlayerSpeed());
         }
 
-        if (hasRenderDistance) vb.setVariable(RENDER_DISTANCE, ClientFrameTicker.getRenderDistance());
+        if (hasRenderDistance) {
+            vb.setVariable(RENDER_DISTANCE, ClientFrameTicker.getRenderDistance());
+        }
 
 
         if (stack != null) {

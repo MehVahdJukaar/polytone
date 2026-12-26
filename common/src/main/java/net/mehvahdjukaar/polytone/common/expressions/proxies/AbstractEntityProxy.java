@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
@@ -26,11 +27,6 @@ public abstract class AbstractEntityProxy extends PositionalProxy {
 
     @Override
     protected BlockPos getPosInternal() {
-        // The block the entity occupies, matching the docs ("at the current position") and the legacy
-        // EntityContextExpression. getOnPos() returns the solid block the entity stands ON, so light
-        // sampled there reads 0 (sky light doesn't enter solids) and only flips to the open-air value
-        // while moving - when the ground-support pos momentarily clears - which is the reported
-        // "sky_light chance only spawns particles when moving" bug.
         return entity().blockPosition();
     }
 
@@ -83,6 +79,10 @@ public abstract class AbstractEntityProxy extends PositionalProxy {
     }
 
     public String mainHandItem() {
+        if (entity() instanceof ItemEntity ie){
+            //a bit abuse of notation here
+            return itemKey(ie.getItem());
+        }
         LivingEntity le = livingEntity();
         if (le == null) return "minecraft:air";
         return itemKey(le.getMainHandItem());

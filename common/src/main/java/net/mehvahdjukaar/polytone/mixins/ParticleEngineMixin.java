@@ -71,9 +71,6 @@ public abstract class ParticleEngineMixin {
         PolytoneRenderTypes.cacheMatrices();
     }
 
-    // Async custom particle batch: joined before anything reads (render, via LevelRendererMixin) or
-    // mutates (next tick, level change) particle state; dispatched at tick TAIL so the batch overlaps
-    // the rest of the game tick.
     @Inject(method = "tick", at = @At("HEAD"))
     private void polytone$joinBeforeTick(CallbackInfo ci) {
         PolytoneAsyncParticleHandler.awaitTicks();
