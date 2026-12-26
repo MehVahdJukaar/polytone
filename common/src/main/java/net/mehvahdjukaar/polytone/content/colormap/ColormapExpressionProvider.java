@@ -148,7 +148,9 @@ public class ColormapExpressionProvider extends PolytoneExpression implements IC
             vb.setVariable(PLAYER_SPEED_SQUARED, ClientFrameTicker.getPlayerSpeed());
         }
 
-        if (hasRenderDistance) vb.setVariable(RENDER_DISTANCE, ClientFrameTicker.getRenderDistance());
+        if (hasRenderDistance) {
+            vb.setVariable(RENDER_DISTANCE, ClientFrameTicker.getRenderDistance());
+        }
 
 
         if (stack != null) {
