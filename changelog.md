@@ -1,1 +1,3 @@
-backported some changes from new versions
+more changes from 1.21.1
+dropped items can be targeted by entity modifiersparticle emitters
+.mainHandItem() works on them
