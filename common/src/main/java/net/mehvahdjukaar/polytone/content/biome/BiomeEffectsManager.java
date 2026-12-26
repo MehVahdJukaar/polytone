@@ -33,16 +33,12 @@ public class BiomeEffectsManager extends ContentManager<BiomeEffectModifier> {
     private final Map<Biome, BiomeEffectModifier> vanillaEffects = new HashMap<>();
     private final Map<Biome, BiomeEffectModifier> effectsToApply = new HashMap<>();
     private final Set<EnvironmentAttribute<?>> alteredAttributes = new HashSet<>();
-    // built once per reload. these are queried for every sample of the interpolation kernel, and their
-    // identity is what the interpolator dedupes weights by, so they must not be rebuilt on the fly
     private final Map<Biome, EnvironmentAttributeMap> postAttributes = new HashMap<>();
     private final Map<Biome, Boolean> precipitationOverrides = new HashMap<>();
 
     private boolean hasPostAttributes = false;
 
     public BiomeEffectsManager() {
-        // wrap(CODEC), not DIRECT_CODEC: files parse through the postProcess wrapper, and the
-        // editor must validate through the same one.
         super(Spec.of("Biome modifier", () -> SchemaCodec.wrap(BiomeEffectModifier.CODEC))
                 .wikiPage("Biome-Effect-Modifiers")
                 .folders("biome_modifiers", "biome_effects"));

@@ -104,15 +104,37 @@ public class EntityModifiersManager extends ContentManager<EntityModifier> {
 
     private WeakReference<EntityRenderer> lastLivingEntityState = new WeakReference<>(null);
     private WeakReference<CameraRenderState> lastCameraState = new WeakReference<>(null);
+    private boolean lastEntityHasModel = false;
 
     public void captureRenderStates(CameraRenderState state, EntityRenderer<?, ?> renderer) {
         lastCameraState = new WeakReference<>(state);
         lastLivingEntityState = new WeakReference<>(renderer);
+        lastEntityHasModel = false;
+    }
+
+    public void onEntityRenderEnd(EntityRenderState renderState, CameraRenderState cameraState) {
+        //makes invisible mobs also submit
+        if (lastEntityHasModel || renderState.isInvisible) {
+            return;
+        }
+        EntityModifier mod = emittersPerEntity.get(renderState.entityType);
+        if (mod == null) return;
+
+        int id = ((IRenderStateWithId) renderState).polytone$getId();
+        Level l = Minecraft.getInstance().level;
+        if (l == null || spawnRecords.containsKey(id)) {
+            return;
+        }
+        Entity entity = l.getEntity(id);
+        if (entity != null) {
+            spawnRecords.put(id, mod.gatherParticleSpawnsWithoutModel(entity, cameraState.pos));
+        }
     }
 
     //render thread
     public <S extends EntityRenderState> void onEntityRender(
             Model<? super S> model, PoseStack poseStack, S renderState) {
+        lastEntityHasModel = true;
         CameraRenderState cameraState = lastCameraState.get();
         if (cameraState == null) return;
         EntityModifier mod = emittersPerEntity.get(renderState.entityType);

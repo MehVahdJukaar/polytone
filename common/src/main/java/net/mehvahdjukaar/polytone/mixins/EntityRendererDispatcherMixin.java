@@ -27,4 +27,10 @@ public class EntityRendererDispatcherMixin {
             S renderState, CameraRenderState camera, double x, double y, double z, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CallbackInfo ci, @Local EntityRenderer<?,?> renderer) {
         Polytone.ENTITY_MODIFIERS.captureRenderStates(camera, renderer);
     }
+
+    @Inject(method = "submit", at = @At("RETURN"))
+    private <S extends EntityRenderState> void polytone$onSubmitEnd(
+            S renderState, CameraRenderState camera, double x, double y, double z, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CallbackInfo ci) {
+        Polytone.ENTITY_MODIFIERS.onEntityRenderEnd(renderState, camera);
+    }
 }
