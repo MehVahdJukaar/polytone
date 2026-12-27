@@ -1,3 +1,2 @@
-- improved particle spawn logic, especially when particles used exclusion radius. 
-- Some minor related fixes along the way
-- fixed an issue with fabric on forge... because of course we have to deal with these nonsense
+dropped items can be targeted by entity modifiersparticle emitters
+.mainHandItem() works on them
