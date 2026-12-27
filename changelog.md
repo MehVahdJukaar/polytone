@@ -1,1 +1,3 @@
-- cherry picked changes from 26.1.2. mstly fixes
+more changes from 1.21.1
+dropped items can be targeted by entity modifiers
+.mainHandItem() works on them
