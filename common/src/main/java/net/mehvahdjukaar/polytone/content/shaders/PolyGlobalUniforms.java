@@ -67,7 +67,7 @@ public class PolyGlobalUniforms implements IShaderInputPatch, AutoCloseable {
 
         Minecraft mc = Minecraft.getInstance();
         float sunAngle = mc.levelRenderer.levelRenderState.skyRenderState.sunAngle;
-        float dayTime = (float) ClientFrameTicker.getDayTime();
+        float dayTime = (float) (ClientFrameTicker.getDayTime() % 24000);
         //we lerp player feet position and split like vanilla's CameraBlockPos/CameraOffset for more precision
         Vec3 playerPos = mc.player == null ? Vec3.ZERO
                 : mc.player.getPosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
