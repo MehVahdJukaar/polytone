@@ -8,8 +8,6 @@ public interface IExpression {
 
     interface IVars {
         IVars setVariable(final String name, final double value);
-
-        Double getVariable(final String name);
     }
 
 }

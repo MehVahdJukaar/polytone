@@ -20,7 +20,13 @@ dependencies {
 
     implementation("net.mehvahdjukaar:nautilus_studio-neoforge:${nautilus_studio_version}")
 
-    apiInclude("net.objecthunter:exp4j:${exp4j_version}")
+    api("net.objecthunter:exp4j:${exp4j_version}")
+    jarJar("net.objecthunter:exp4j") {
+        version {
+            strictly("[${exp4j_version},0.5)")
+            prefer(exp4j_version)
+        }
+    }
     //forgeRuntimeLibrary ( "net.objecthunter:exp4j:${exp4j_version}")
     apiInclude("hollowpoint:nexp:${nexp_version}")
     //forgeRuntimeLibrary ("hollowpoint:nexp:${nexp_version}")

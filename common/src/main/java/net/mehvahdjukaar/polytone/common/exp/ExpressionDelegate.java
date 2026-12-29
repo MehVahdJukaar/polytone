@@ -15,11 +15,6 @@ public class ExpressionDelegate implements IExpression {
                 exp.setVariable(name, value);
                 return this;
             }
-
-            @Override
-            public Double getVariable(String name) {
-                return 0d; //not impl
-            }
         };
     }
 
