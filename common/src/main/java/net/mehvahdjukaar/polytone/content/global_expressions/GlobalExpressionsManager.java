@@ -1,6 +1,9 @@
 package net.mehvahdjukaar.polytone.content.global_expressions;
 
 import com.google.gson.JsonElement;
+import com.mojang.serialization.Codec;
+import net.mehvahdjukaar.polytone.Polytone;
+import net.mehvahdjukaar.polytone.common.Parsed;
 import net.mehvahdjukaar.polytone.common.reloader.ContentManager;
 import net.mehvahdjukaar.polytone.common.struc.AssetsFiles;
 import net.mehvahdjukaar.polytone.common.struc.MapRegistry;
@@ -14,6 +17,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.DoubleSupplier;
 
 public class GlobalExpressionsManager extends ContentManager<GlobalExpression> {
+
+    private static final Codec<Double> DEFAULT_VALUE_CODEC = Codec.DOUBLE.fieldOf("default_value").codec();
 
     private final MapRegistry<GlobalExpression> expressions = new MapRegistry<>("Global Expressions");
     private final Map<String, Slot> values = new ConcurrentHashMap<>();
@@ -39,11 +44,21 @@ public class GlobalExpressionsManager extends ContentManager<GlobalExpression> {
 
     @Override
     protected void parseWithLevel(AssetsFiles resources, RegistryOps<JsonElement> ops, HolderLookup.Provider access) {
-        Map<Identifier, JsonElement> jsons = resources.jsons();
-        for (var j : parseEnabledJsons(jsons, ops)) {
-            if (j != null) {
-                expressions.register(j.getKey().toString(), j.getValue());
-                values.put(j.getKey().toDebugFileName(), new Slot(j.getValue().defaultValue()));
+        var jsons = resources.jsons();
+        for (var j : jsons.entrySet()) {
+            Identifier id = j.getKey();
+            try {
+                GlobalExpression exp = Parsed.parseOptional(GlobalExpression.CODEC, j.getValue(), ops, id, "Global Expression").orNull();
+                if (exp != null) {
+                    expressions.register(id.toString(), exp);
+                    values.put(id.toDebugFileName(), new Slot(exp.defaultValue()));
+                }
+            } catch (Exception e) {
+                String s = "Skipped broken global expression " + id;
+                Polytone.logException(e, s);
+                Polytone.LOGGER.error(s, e);
+                //keeps the name or every script that uses it fails too
+                values.put(id.toDebugFileName(), new Slot(DEFAULT_VALUE_CODEC.parse(ops, j.getValue()).result().orElse(0d)));
             }
         }
     }

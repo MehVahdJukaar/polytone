@@ -83,8 +83,8 @@ public class Parsed<T> {
         return parseOptionalOrPartial(codec, codec, input, ops, id, jsonTypeName);
     }
 
-    private static <T, J> Parsed<T> parseOptional(Decoder<T> codec, J input, DynamicOps<J> ops,
-                                                  Identifier id, String jsonTypeName) {
+    public static <T, J> Parsed<T> parseOptional(Decoder<T> codec, J input, DynamicOps<J> ops,
+                                                 Identifier id, String jsonTypeName) {
         return parseOptionalOrPartial(codec, null, input, ops, id, jsonTypeName);
     }
 

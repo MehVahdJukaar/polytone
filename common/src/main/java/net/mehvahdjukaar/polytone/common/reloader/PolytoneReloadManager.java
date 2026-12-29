@@ -23,7 +23,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 
-// Needed to reload stuff in order but still off-thread when we can in prepare
 public class PolytoneReloadManager implements PreparableReloadListener {
 
     private final List<ContentManager<?>> children;
@@ -73,6 +72,7 @@ public class PolytoneReloadManager implements PreparableReloadListener {
 
     //normal apply
     public void applyNormal() {
+        Polytone.startNewLog = true;
         for (int i = 0; i < childrenResourcesCache.size(); i++) {
             ContentManager<?> c = children.get(i);
             try {
@@ -91,13 +91,11 @@ public class PolytoneReloadManager implements PreparableReloadListener {
     public void applyWithLevel(HolderLookup.Provider registryAccess, boolean firstLogin) {
         Stopwatch stopwatch = Stopwatch.createStarted();
         resetWithLevel(false);
+        Polytone.startNewLog = true;
 
         EnvironmentAttributesSystemRebuilder.reset();
 
         RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, registryAccess);
-
-        // A single broken reloader must not skip the ones after it: keep going and rethrow at the end,
-        // otherwise e.g. a shader failure leaves configs unparsed and every config() expression reads 0.
         RuntimeException failure = null;
 
         for (int i = 0; i < childrenResourcesCache.size(); i++) {

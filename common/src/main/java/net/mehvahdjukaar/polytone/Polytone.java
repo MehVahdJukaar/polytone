@@ -123,6 +123,7 @@ public class Polytone {
     private static final Future<Set<Identifier>> FUTURE_IDS = CompletableFuture.supplyAsync(Polytone::loadFutureIds);
 
     public static boolean iMessedUp = false;
+    public static boolean startNewLog = true;
 
     public static boolean isDevEnv = false;
     public static boolean isForge = false;
@@ -225,7 +226,8 @@ public class Polytone {
         String logFilePath = Paths.get(logDir, "polytone.log").toString();
 
         // Write the exception to the new log file
-        try (PrintWriter writer = new PrintWriter(new FileWriter(logFilePath, false))) {
+        try (PrintWriter writer = new PrintWriter(new FileWriter(logFilePath, !startNewLog))) {
+            startNewLog = false;
             writer.println("Polytone version: " + PlatStuff.getVersion());
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             String timestamp = LocalDateTime.now().format(formatter);
